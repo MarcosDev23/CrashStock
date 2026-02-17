@@ -1,0 +1,133 @@
+{% extends "base.html" %} {% block title %}CrashStock • Início{% endblock %} {%
+block content %}
+<section class="card">
+  <div class="row between">
+    <h1>Início</h1>
+    <div class="row gap">
+      <a class="btn" href="{{ url_for('products.new_product') }}"
+        >Novo Produto</a
+      >
+      <a class="btn light" href="{{ url_for('dashboard.index') }}"
+        >Abrir Dashboard</a
+      >
+    </div>
+  </div>
+
+  <div class="grid-cards" style="margin-top: 14px">
+    <div class="kpi">
+      <div class="kpi-title">Produtos</div>
+      <div class="kpi-value">{{ total_products }}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-title">Críticos</div>
+      <div class="kpi-value">{{ critical_products }}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-title">Acesso rápido</div>
+      <div class="kpi-value" style="font-size: 14px; font-weight: 600">
+        <a href="{{ url_for('products.list_products') }}">Produtos</a><br />
+        <a href="{{ url_for('stock.history') }}">Histórico</a>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-title">Dica</div>
+      <div class="kpi-value" style="font-size: 14px; font-weight: 600">
+        Use “Movimentar” direto na lista de produtos
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="row between">
+    <h2 style="font-size: 16px">Produtos críticos</h2>
+    <a class="btn light" href="{{ url_for('products.list_products') }}"
+      >Ver todos</a
+    >
+  </div>
+
+  <div style="margin-top: 12px; overflow: auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Código</th>
+          <th>Qtd</th>
+          <th>Mín</th>
+          <th>Status</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in critical_list %}
+        <tr>
+          <td>{{ p.name }}</td>
+          <td><code>{{ p.code }}</code></td>
+          <td>{{ p.quantity }}</td>
+          <td>{{ p.min_stock }}</td>
+          <td><span class="badge danger">CRÍTICO</span></td>
+          <td>
+            <a
+              class="btn light"
+              href="{{ url_for('stock.move_form', product_id=p.id) }}"
+              >Movimentar</a
+            >
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6">Nenhum produto crítico agora.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="row between">
+    <h2 style="font-size: 16px">Últimas movimentações</h2>
+    <a class="btn light" href="{{ url_for('stock.history') }}"
+      >Abrir histórico</a
+    >
+  </div>
+
+  <div style="margin-top: 12px; overflow: auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Produto</th>
+          <th>Tipo</th>
+          <th>Qtd</th>
+          <th>Usuário</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in latest_moves %}
+        <tr>
+          <td>{{ m.created_at.strftime("%d/%m/%Y %H:%M") }}</td>
+          <td>
+            {{ m.product.name }}
+            <small>(<code>{{ m.product.code }}</code>)</small>
+          </td>
+          <td>
+            {% if m.move_type == "IN" %}
+            <span class="badge ok">ENTRADA</span>
+            {% else %}
+            <span class="badge danger">SAÍDA</span>
+            {% endif %}
+          </td>
+          <td>{{ m.amount }}</td>
+          <td>{{ m.user.name }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5">Nenhuma movimentação registrada ainda.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

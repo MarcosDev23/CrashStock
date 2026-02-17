@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Produto {{ product.code }}</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 16px;
+        background: #fff;
+        color: #111;
+      }
+      .card {
+        max-width: 520px;
+        margin: 0 auto;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .row {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+      img {
+        width: 96px;
+        height: 96px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+      }
+      .k {
+        color: #555;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-top: 10px;
+      }
+      .v {
+        font-size: 18px;
+        font-weight: 700;
+        margin-top: 4px;
+      }
+      .muted {
+        color: #666;
+        font-size: 13px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="row">
+        {% if product.image_filename %}
+        <img
+          src="{{ url_for('static', filename='uploads/products/' ~ product.image_filename) }}"
+          alt="Imagem do produto"
+        />
+        {% else %}
+        <img
+          src="{{ url_for('static', filename='img/placeholder.png') }}"
+          alt="Sem imagem"
+        />
+        {% endif %}
+
+        <div>
+          <div class="k">Código</div>
+          <div class="v">{{ product.code }}</div>
+
+          <div class="k">Estoque</div>
+          <div class="v">{{ product.quantity }}</div>
+
+          <div class="k">Localização</div>
+          <div class="v">{{ product.location or "-" }}</div>
+        </div>
+      </div>
+
+      <div class="muted">CrashStock • Visualização pública (QR)</div>
+    </div>
+  </body>
+</html>

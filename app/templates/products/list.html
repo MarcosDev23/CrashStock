@@ -1,0 +1,141 @@
+{% extends "base.html" %} {% block title %}CrashStock • Produtos{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="row between">
+    <h1>Produtos</h1>
+    <a class="btn" href="{{ url_for('products.new_product') }}">Novo</a>
+  </div>
+
+  <form method="get" class="row gap" style="margin-top: 12px">
+    <input
+      class="input"
+      type="text"
+      name="q"
+      value="{{ q }}"
+      placeholder="Buscar por nome ou código..."
+    />
+    <button class="btn light" type="submit">Buscar</button>
+
+    {% if q %}
+    <a class="btn light" href="{{ url_for('products.list_products') }}"
+      >Limpar</a
+    >
+    {% endif %}
+  </form>
+
+  <div style="margin-top: 14px; overflow: auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th style="width: 70px">Img</th>
+          <th>Nome</th>
+          <th>Código</th>
+          <th>Qtd</th>
+          <th>Mín</th>
+          <th>Status</th>
+          <th>Local</th>
+          <th style="width: 220px">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td>
+            {% if p.image_filename %}
+            <img
+              class="thumb"
+              src="{{ url_for('static', filename='uploads/products/' ~ p.image_filename) }}"
+              alt="Imagem"
+            />
+            {% else %}
+            <span class="muted">-</span>
+            {% endif %}
+          </td>
+
+          <td>{{ p.name }}</td>
+          <td><code>{{ p.code }}</code></td>
+          <td>{{ p.quantity }}</td>
+          <td>{{ p.min_stock }}</td>
+
+          <td>
+            {% if p.is_critical %}
+            <span class="badge danger">CRÍTICO</span>
+            {% else %}
+            <span class="badge ok">OK</span>
+            {% endif %}
+          </td>
+
+          <td>{{ p.location or "-" }}</td>
+
+          <td class="actions-cell">
+            <div class="dropdown" data-dd>
+              <button class="btn light dropdown-btn" type="button" data-dd-btn>
+                ⚙ Config
+              </button>
+
+              <div class="dropdown-menu" data-dd-menu>
+                <a
+                  class="dropdown-item"
+                  href="{{ url_for('stock.move_form', product_id=p.id) }}"
+                >
+                  Movimentar
+                </a>
+
+                <a
+                  class="dropdown-item"
+                  href="{{ url_for('products.product_label', product_id=p.id) }}"
+                >
+                  Etiqueta
+                </a>
+
+                <a
+                  class="dropdown-item"
+                  href="{{ url_for('products.product_qrcode_png', product_id=p.id) }}"
+                  target="_blank"
+                >
+                  QR Code
+                </a>
+
+                <a
+                  class="dropdown-item"
+                  href="{{ url_for('products.edit_product', product_id=p.id) }}"
+                >
+                  Editar
+                </a>
+
+                {% if current_user.is_admin %}
+                <div class="dropdown-sep"></div>
+
+                <form
+                  method="post"
+                  action="{{ url_for('products.delete_product', product_id=p.id) }}"
+                  onsubmit="return confirm('Excluir este produto?');"
+                >
+                  <button class="dropdown-item danger" type="submit">
+                    Excluir
+                  </button>
+                </form>
+                {% else %}
+                <div class="dropdown-sep"></div>
+                <span
+                  class="dropdown-item"
+                  style="cursor: default; color: #666"
+                >
+                  Sem permissão
+                </span>
+                {% endif %}
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8">Nenhum produto encontrado.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

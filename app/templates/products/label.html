@@ -1,0 +1,47 @@
+{% extends "base.html" %} {% block title %}CrashStock • Etiqueta{% endblock %}
+{% block content %}
+<section class="card no-print">
+  <div class="row between">
+    <h1>Etiqueta</h1>
+    <div class="row gap">
+      <a class="btn light" href="{{ url_for('products.list_products') }}"
+        >Voltar</a
+      >
+      <button class="btn" onclick="window.print()">Imprimir</button>
+    </div>
+  </div>
+  <p style="margin-top: 8px; color: #555">
+    Dica: use a impressão do navegador e selecione “Sem margens” se disponível.
+  </p>
+</section>
+
+<!-- Área imprimível -->
+<section class="label">
+  <div class="label-left">
+    {% if product.image_filename %}
+    <img
+      src="{{ url_for('static', filename='uploads/products/' ~ product.image_filename) }}"
+      class="label-photo"
+      alt="Foto do produto"
+    />
+    {% endif %}
+
+    <div class="label-title">{{ product.name }}</div>
+    <div class="label-code">Código: <b>{{ product.code }}</b></div>
+    <div class="label-meta">
+      Estoque: <b>{{ product.quantity }}</b> • Mín:
+      <b>{{ product.min_stock }}</b> {% if product.location %} • Local:
+      <b>{{ product.location }}</b>{% endif %}
+    </div>
+  </div>
+
+  <div class="label-right">
+    <img
+      src="{{ url_for('products.product_qrcode_png', product_id=product.id) }}"
+      alt="QR Code"
+      class="label-qr"
+    />
+    <div class="label-small">CRASHSTOCK:{{ product.code }}</div>
+  </div>
+</section>
+{% endblock %}

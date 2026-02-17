@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}CrashStock • Dashboard{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="row between">
+    <h1>Dashboard</h1>
+    <a class="btn light" href="{{ url_for('stock.history') }}">Histórico</a>
+  </div>
+
+  <div class="row gap" style="margin-top:12px; flex-wrap: wrap;">
+    <select class="input" id="produto_id" style="max-width: 320px;">
+      <option value="">Todos os produtos</option>
+      {% for p in products %}
+        <option value="{{ p.id }}">{{ p.name }} ({{ p.code }})</option>
+      {% endfor %}
+    </select>
+
+    <input class="input" type="date" id="inicio" />
+    <input class="input" type="date" id="fim" />
+
+    <button class="btn light" id="btnFiltrar">Filtrar</button>
+    <button class="btn light" id="btnLimpar">Limpar</button>
+  </div>
+
+  <div class="grid-cards" style="margin-top:14px;">
+    <div class="kpi">
+      <div class="kpi-title">Produtos</div>
+      <div class="kpi-value" id="kpi_total_products">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-title">Críticos</div>
+      <div class="kpi-value" id="kpi_critical_products">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-title">Entradas</div>
+      <div class="kpi-value" id="kpi_total_in">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-title">Saídas</div>
+      <div class="kpi-value" id="kpi_total_out">0</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px;">
+    <canvas id="chartMoves" height="120"></canvas>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const elProduto = document.getElementById("produto_id");
+  const elInicio = document.getElementById("inicio");
+  const elFim = document.getElementById("fim");
+  const btnFiltrar = document.getElementById("btnFiltrar");
+  const btnLimpar = document.getElementById("btnLimpar");
+
+  const kpiTotalProducts = document.getElementById("kpi_total_products");
+  const kpiCriticalProducts = document.getElementById("kpi_critical_products");
+  const kpiTotalIn = document.getElementById("kpi_total_in");
+  const kpiTotalOut = document.getElementById("kpi_total_out");
+
+  const ctx = document.getElementById("chartMoves");
+
+  let chart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: [],
+      datasets: [
+        { label: "Entradas", data: [], borderWidth: 1 },
+        { label: "Saídas", data: [], borderWidth: 1 },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: true } },
+      scales: { y: { beginAtZero: true } },
+    },
+  });
+
+  function buildQuery() {
+    const params = new URLSearchParams();
+    if (elProduto.value) params.set("produto_id", elProduto.value);
+    if (elInicio.value) params.set("inicio", elInicio.value);
+    if (elFim.value) params.set("fim", elFim.value);
+    return params.toString();
+  }
+
+  async function carregar() {
+    const qs = buildQuery();
+    const url = qs ? `/dashboard/dados?${qs}` : `/dashboard/dados`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    kpiTotalProducts.textContent = data.cards.total_products;
+    kpiCriticalProducts.textContent = data.cards.critical_products;
+    kpiTotalIn.textContent = data.cards.total_in;
+    kpiTotalOut.textContent = data.cards.total_out;
+
+    chart.data.labels = data.chart.labels;
+    chart.data.datasets[0].data = data.chart.in;
+    chart.data.datasets[1].data = data.chart.out;
+    chart.update();
+  }
+
+  btnFiltrar.addEventListener("click", () => carregar());
+  btnLimpar.addEventListener("click", () => {
+    elProduto.value = "";
+    elInicio.value = "";
+    elFim.value = "";
+    carregar();
+  });
+
+  carregar();
+</script>
+{% endblock %}

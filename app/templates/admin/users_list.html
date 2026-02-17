@@ -1,0 +1,42 @@
+{% extends "base.html" %} {% block title %}CrashStock • Usuários{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="row between">
+    <h1>Usuários</h1>
+    <a class="btn" href="{{ url_for('admin.users_new') }}">Novo Usuário</a>
+  </div>
+
+  <div style="margin-top: 14px; overflow: auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Admin</th>
+          <th>Criado em</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.name }}</td>
+          <td><code>{{ u.email }}</code></td>
+          <td>
+            {% if u.is_admin %}
+            <span class="badge ok">SIM</span>
+            {% else %}
+            <span class="badge">NÃO</span>
+            {% endif %}
+          </td>
+          <td>{{ u.created_at.strftime("%d/%m/%Y %H:%M") }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4">Nenhum usuário cadastrado.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

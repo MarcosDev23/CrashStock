@@ -1,0 +1,80 @@
+{% extends "base.html" %} {% block title %}CrashStock • Histórico{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="row between">
+    <h1>Histórico de Movimentações</h1>
+    <a class="btn light" href="{{ url_for('products.list_products') }}"
+      >Produtos</a
+    >
+  </div>
+
+  <form method="get" class="row gap" style="margin-top: 12px; flex-wrap: wrap">
+    <select class="input" name="tipo" style="max-width: 160px">
+        <option value="" {% if not filters.get('tipo') %}selected{% endif %}>Todos</option>
+        <option value="IN" {% if filters.get('tipo') == "IN" %}selected{% endif %}>IN</option>
+        <option value="OUT" {% if filters.get('tipo') == "OUT" %}selected{% endif %}>OUT</option>
+    </select>
+
+
+   <select class="input" name="produto_id" style="max-width: 280px">
+    <option value="">Todos os produtos</option>
+    {% for p in products %}
+        <option value="{{ p.id }}" {% if filters.get('produto_id') == (p.id|string) %}selected{% endif %}>
+        {{ p.name }} ({{ p.code }})
+        </option>
+    {% endfor %}
+    </select>
+
+    <input
+      class="input"
+      type="date"
+      name="inicio"
+      value="{{ filters.inicio }}"
+    />
+    <input class="input" type="date" name="fim" value="{{ filters.fim }}" />
+
+    <button class="btn light" type="submit">Filtrar</button>
+    <a class="btn light" href="{{ url_for('stock.history') }}">Limpar</a>
+  </form>
+
+  <div style="margin-top: 14px; overflow: auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Produto</th>
+          <th>Tipo</th>
+          <th>Qtd</th>
+          <th>Usuário</th>
+          <th>Obs.</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in moves %}
+        <tr>
+          <td>{{ m.created_at.strftime("%d/%m/%Y %H:%M") }}</td>
+          <td>
+            {{ m.product.name }}
+            <small>(<code>{{ m.product.code }}</code>)</small>
+          </td>
+          <td>
+            {% if m.move_type == "IN" %}
+            <span class="badge ok">ENTRADA</span>
+            {% else %}
+            <span class="badge danger">SAÍDA</span>
+            {% endif %}
+          </td>
+          <td>{{ m.amount }}</td>
+          <td>{{ m.user.name }}</td>
+          <td>{{ m.note or "-" }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6">Nenhuma movimentação encontrada.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %} {% block title %}CrashStock • Movimentar{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="row between">
+    <div>
+      <h1>Movimentar Estoque</h1>
+      <p style="margin-top: 6px">
+        Produto: <b>{{ product.name }}</b> • Código:
+        <code>{{ product.code }}</code> • Estoque atual:
+        <b>{{ product.quantity }}</b>
+      </p>
+    </div>
+    <a class="btn light" href="{{ url_for('products.list_products') }}"
+      >Voltar</a
+    >
+  </div>
+
+  <form
+    method="post"
+    action="{{ url_for('stock.move_submit', product_id=product.id) }}"
+    class="form"
+    style="margin-top: 12px"
+  >
+    <label>Tipo</label>
+    <select class="input" name="move_type" required>
+      <option value="IN">Entrada</option>
+      <option value="OUT">Saída</option>
+    </select>
+
+    <label>Quantidade</label>
+    <input
+      class="input"
+      type="number"
+      name="amount"
+      min="1"
+      required
+      placeholder="Ex: 5"
+    />
+
+    <label>Observação (opcional)</label>
+    <input
+      class="input"
+      name="note"
+      placeholder="Ex: compra de reposição, baixa por venda..."
+    />
+
+    <button class="btn" type="submit">Registrar</button>
+  </form>
+</section>
+{% endblock %}

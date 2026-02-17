@@ -1,0 +1,57 @@
+{% extends "base.html" %} {% block title %}CrashStock • QR Code{% endblock %} {%
+block content %}
+<section class="card no-print">
+  <div class="row between">
+    <h1>QR Code</h1>
+    <div class="row gap">
+      <a class="btn light" href="{{ url_for('products.list_products') }}"
+        >Voltar</a
+      >
+
+      <a
+        class="btn light"
+        href="{{ url_for('products.product_qrcode_png', product_id=product.id) }}"
+        target="_blank"
+      >
+        Baixar PNG
+      </a>
+
+      <button class="btn" type="button" onclick="window.print()">
+        Imprimir
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="card qrcode-card">
+  <div class="qrcode-left">
+    <h2 style="margin: 0">{{ product.name }}</h2>
+
+    <p style="margin-top: 8px">
+      Código: <b>{{ product.code }}</b><br />
+      Estoque: <b>{{ product.quantity }}</b> • Mín:
+      <b>{{ product.min_stock }}</b>
+      {% if product.location %}
+      <br />Local: <b>{{ product.location }}</b>
+      {% endif %}
+    </p>
+
+    {% if product.image_filename %}
+    <img
+      class="qrcode-photo"
+      src="{{ url_for('static', filename='uploads/products/' ~ product.image_filename) }}"
+      alt="Foto do produto"
+    />
+    {% endif %}
+  </div>
+
+  <div class="qrcode-right">
+    <img
+      class="qrcode-img"
+      src="{{ url_for('products.product_qrcode_png', product_id=product.id) }}"
+      alt="QR Code"
+    />
+    <div class="label-small">CRASHSTOCK:{{ product.code }}</div>
+  </div>
+</section>
+{% endblock %}
