@@ -40,23 +40,23 @@ Projetado para uso interno (almoxarifado/ti/manutenção) e pequenos negócios q
 
 ### Início
 
-<img src="docs/images/home.png" width="900" />
+<img src="docs/images/Inicio.png" width="900" />
 
 ### Dashboard
 
-<img src="docs/images/dashboard.png" width="900" />
+<img src="docs/images/Dashboard.png" width="900" />
 
 ### Produtos
 
-<img src="docs/images/products.png" width="900" />
+<img src="docs/images/Produtos.png" width="900" />
 
 ### Histórico
 
-<img src="docs/images/history.png" width="900" />
+<img src="docs/images/Historico.png" width="900" />
 
 ### Usuários
 
-<img src="docs/images/users.png" width="900" />
+<img src="docs/images/Usuarios.png" width="900" />
 
 ---
 
